@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("VIEWER") // Options: "VIEWER", "ANALYST", "ADMIN"
+  status       String   @default("ACTIVE") // Options: "ACTIVE", "INACTIVE"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  // A user can have many financial records
+  records      Record[] 
+}
+
+model Record {
+  id          String   @id @default(uuid())
+  amount      Float
+  type        String   // Options: "INCOME", "EXPENSE"
+  category    String
+  date        DateTime
+  notes       String?  // The '?' makes this field optional
+  
+  // This connects the Record to a specific User
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
